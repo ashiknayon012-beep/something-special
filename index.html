@@ -243,11 +243,13 @@ yesBtn.addEventListener("click", async () => {
   confetti(); setTimeout(confetti, 900);
   await copyMessage(message);
   $("copyNote").textContent = lang === "bn"
-    ? "Messenger খুলছি… 💌"
-    : "Opening Messenger… 💌";
+    ? "“Baban, I love you 😘” কপি হয়েছে — Messenger খুলছি… long-press → Paste → Send 💌"
+    : lang === "love"
+      ? "Bebe, “Baban, I love you 😘” copied — opening Messenger… long-press → Paste → Send 💌"
+      : "“Baban, I love you 😘” copied — opening Messenger… long-press → Paste → Send 💌";
   setTimeout(() => {
     window.location.href = "https://m.me/ashik.nayon.0?text=" + encodeURIComponent(message);
-  }, 2800);
+  }, 4200);
 });
 $("later").addEventListener("click", () => {
   $("askCard").classList.add("hidden");
