@@ -10,15 +10,19 @@
   .hearts{position:fixed;inset:0;pointer-events:none;overflow:hidden}
   .hearts span{position:absolute;bottom:-40px;font-size:22px;animation:floatUp linear infinite;opacity:.55}
   @keyframes floatUp{to{transform:translateY(-110dvh) rotate(40deg)}}
-  .card{position:relative;background:rgba(255,255,255,.88);backdrop-filter:blur(8px);border-radius:28px;padding:38px 28px 30px;max-width:440px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(219,39,119,.22)}
+  .card{position:relative;background:rgba(255,255,255,.88);backdrop-filter:blur(8px);border-radius:28px;padding:52px 28px 34px;max-width:440px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(219,39,119,.22)}
   .lang{position:absolute;top:14px;right:16px;display:flex;gap:6px}
   .lang button{border:1.5px solid #f9a8d4;background:#fff;color:#be185d;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer}
   .lang button.active{background:#ec4899;color:#fff;border-color:#ec4899}
   .emoji{font-size:64px;line-height:1;animation:bounce 1.6s ease-in-out infinite}
+  .gif-main{width:132px;height:132px;object-fit:contain;border-radius:24px;display:block;margin:0 auto 2px}
+  .gif-sticker{position:absolute;width:68px;height:68px;object-fit:contain;pointer-events:none;opacity:.96;z-index:1}
+  .gif-left{left:10px;bottom:10px;transform:rotate(-6deg)}
+  .gif-right{right:10px;bottom:10px;transform:rotate(6deg)}
   @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
-  h1{color:#9d174d;font-size:clamp(24px,6vw,32px);margin:16px 0 8px;line-height:1.25}
-  p.sub{color:#be185d;font-size:16px;margin-bottom:26px;line-height:1.5}
-  .btns{position:relative;min-height:150px;display:flex;align-items:flex-start;justify-content:center;gap:18px;flex-wrap:wrap}
+  h1{color:#9d174d;font-size:clamp(24px,6vw,32px);margin:10px 0 8px;line-height:1.25}
+  p.sub{color:#be185d;font-size:16px;margin-bottom:20px;line-height:1.5}
+  .btns{position:relative;min-height:132px;display:flex;align-items:flex-start;justify-content:center;gap:18px;flex-wrap:wrap}
   #yesBtn{background:linear-gradient(135deg,#ec4899,#db2777);color:#fff;border:none;border-radius:999px;padding:16px 38px;font-size:19px;font-weight:800;cursor:pointer;box-shadow:0 10px 24px rgba(219,39,119,.4);transition:transform .25s ease;transform-origin:center}
   #yesBtn:active{filter:brightness(1.1)}
   #noBtn{background:#fff;color:#9d174d;border:2px solid #f9a8d4;border-radius:999px;padding:14px 34px;font-size:17px;font-weight:700;cursor:pointer;transition:left .18s ease,top .18s ease}
@@ -41,7 +45,9 @@
     <button data-lang="bn">বাংলা</button>
     <button data-lang="love">Love language</button>
   </div>
-  <div class="emoji">💌</div>
+  <img class="gif-main" src="cute-cat.gif" alt="Cute cat hugging a heart">
+  <img class="gif-sticker gif-left" src="cute-bunny.gif" alt="">
+  <img class="gif-sticker gif-right" src="cute-bear.gif" alt="">
   <h1 id="question"></h1>
   <p class="sub" id="subtitle"></p>
   <div class="btns" id="btnArea">
@@ -53,7 +59,7 @@
 </div>
 
 <div class="card hidden" id="yesCard">
-  <div class="emoji">🥰</div>
+  <img class="gif-main" src="cute-bear.gif" alt="Cute bear with hearts">
   <h1 id="yesTitle"></h1>
   <p class="sub" id="yesText"></p>
   <p id="copyNote"></p>
@@ -61,7 +67,7 @@
 </div>
 
 <div class="card hidden" id="laterCard">
-  <div class="emoji">🌸</div>
+  <img class="gif-main" src="cute-bunny.gif" alt="Cute bunny holding a heart">
   <h1 id="laterTitle"></h1>
   <p class="sub" id="laterText"></p>
 </div>
