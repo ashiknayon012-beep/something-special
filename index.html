@@ -28,6 +28,7 @@
   .hidden{display:none!important}
   #confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
   .from{margin-top:20px;color:#9d174d;font-size:14px;opacity:.8}
+  #copyNote{color:#db2777;font-size:15px;font-weight:700;line-height:1.5;margin:-8px 0 4px}
 </style>
 </head>
 <body>
@@ -54,6 +55,7 @@
   <div class="emoji">🥰</div>
   <h1 id="yesTitle"></h1>
   <p class="sub" id="yesText"></p>
+  <p id="copyNote"></p>
   <div class="from" id="fromLine"></div>
 </div>
 
@@ -174,12 +176,43 @@ function confetti(){
   })(start);
 }
 
+async function copyMessage(message){
+  const box = document.createElement("textarea");
+  box.value = message;
+  box.setAttribute("readonly", "");
+  box.style.position = "fixed";
+  box.style.opacity = "0";
+  document.body.appendChild(box);
+  box.select();
+  box.setSelectionRange(0, box.value.length);
+  let copied = false;
+  try { copied = document.execCommand("copy"); } catch(e) {}
+  box.remove();
+  if (!copied && navigator.clipboard && window.isSecureContext) {
+    try {
+      await navigator.clipboard.writeText(message);
+      copied = true;
+    } catch(e) {}
+  }
+  return copied;
+}
+
 yesBtn.addEventListener("click", async () => {
+  const message = "Baban, I love you 😘";
   $("askCard").classList.add("hidden");
   $("yesCard").classList.remove("hidden");
   confetti(); setTimeout(confetti, 900);
-  try { await navigator.clipboard.writeText("Baban, I love you"); } catch(e) {}
-  setTimeout(() => { window.location.href = "https://m.me/ashik.nayon.0"; }, 2200);
+  const copied = await copyMessage(message);
+  $("copyNote").textContent = copied
+    ? (lang === "bn"
+        ? `“${message}” কপি হয়েছে — Messenger-এ নিজে থেকে না লিখলে পেস্ট করে পাঠাও 💌`
+        : `“${message}” copied — if Messenger doesn't type it automatically, paste and send 💌`)
+    : (lang === "bn"
+        ? `Messenger-এ লিখো: “${message}” 💌`
+        : `Write this in Messenger: “${message}” 💌`);
+  setTimeout(() => {
+    window.location.href = "https://m.me/ashik.nayon.0?text=" + encodeURIComponent(message);
+  }, 2800);
 });
 $("later").addEventListener("click", () => {
   $("askCard").classList.add("hidden");
