@@ -39,6 +39,7 @@
   <div class="lang">
     <button data-lang="en" class="active">EN</button>
     <button data-lang="bn">বাংলা</button>
+    <button data-lang="love">Love language</button>
   </div>
   <div class="emoji">💌</div>
   <h1 id="question"></h1>
@@ -72,7 +73,7 @@
    ============================================================ */
 const CONFIG = {
   name: "Aru",   // <-- her name goes here
-  fromName: "Nayon"
+  fromName: "Baban"
 };
 
 const TEXT = {
@@ -99,6 +100,18 @@ const TEXT = {
     laterTitle: "কোনো চাপ নেই 🌸",
     laterText: "সময় নাও। পেজটা অপেক্ষা করবে, আমিও করবো।",
     from: f => `— ভালোবাসা সহ, ${f}`
+  },
+  love: {
+    question: n => `${n}, আমার forever bebe হবি? 💖`,
+    subtitle: "No translation needed, bebe… Baban's heart already chose you. 😏💖",
+    yes: "Yes, Baban 💕", no: "No 🙈",
+    pleas: ["Bebe please? 🥺","My heart says yes 💖","Think again, jaan 😭","No is shy today 🙈","You can't catch it 😏","Okay, just press Yes 😂"],
+    later: "maybe later 🌸",
+    yesTitle: "Yay! Baban's bebe said yes! 🎉",
+    yesText: n => `${n}, now Baban's heart is officially yours. 💖`,
+    laterTitle: "No pressure, bebe 🌸",
+    laterText: "Take your time. Baban's heart will wait.",
+    from: f => `— only yours, ${f}`
   }
 };
 
@@ -141,12 +154,32 @@ function dodge(){
   dodges++;
   const t = TEXT[lang];
   $("plea").textContent = t.pleas[Math.min(dodges-1, t.pleas.length-1)];
-  yesBtn.style.transform = `scale(${Math.min(1 + dodges*0.14, 2.1)})`;
+  yesBtn.style.transform = `scale(${Math.min(1 + dodges*0.12, 1.7)})`;
   noBtn.classList.add("dodging");
   const aw = area.clientWidth, ah = Math.max(area.clientHeight, 150);
   const bw = noBtn.offsetWidth, bh = noBtn.offsetHeight;
-  noBtn.style.left = Math.max(0, Math.random()*(aw-bw)) + "px";
-  noBtn.style.top  = Math.max(0, Math.random()*(ah-bh)) + "px";
+  const areaRect = area.getBoundingClientRect();
+  const yesRect = yesBtn.getBoundingClientRect();
+  const yesBox = {
+    left: yesRect.left - areaRect.left - 8,
+    right: yesRect.right - areaRect.left + 8,
+    top: yesRect.top - areaRect.top - 8,
+    bottom: yesRect.bottom - areaRect.top + 8
+  };
+  const spots = [
+    [0, 0], [aw - bw, 0],
+    [0, ah - bh], [aw - bw, ah - bh],
+    [(aw - bw) / 2, ah - bh],
+    [0, (ah - bh) / 2], [aw - bw, (ah - bh) / 2]
+  ].filter(([x, y]) =>
+    x + bw < yesBox.left || x > yesBox.right ||
+    y + bh < yesBox.top || y > yesBox.bottom
+  );
+  const [x, y] = spots.length
+    ? spots[Math.floor(Math.random() * spots.length)]
+    : [0, ah - bh];
+  noBtn.style.left = Math.max(0, x) + "px";
+  noBtn.style.top  = Math.max(0, y) + "px";
 }
 ["pointerenter","pointerdown","touchstart","click"].forEach(ev =>
   noBtn.addEventListener(ev, e => { e.preventDefault(); dodge(); }, {passive:false}));
