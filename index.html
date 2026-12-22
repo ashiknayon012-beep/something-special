@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Something Special 💖</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;min-height:100dvh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#ffe0ec,#ffd6e8 40%,#fff0f6);overflow:hidden;padding:20px}
+  .hearts{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+  .hearts span{position:absolute;bottom:-40px;font-size:22px;animation:floatUp linear infinite;opacity:.55}
+  @keyframes floatUp{to{transform:translateY(-110dvh) rotate(40deg)}}
+  .card{position:relative;background:rgba(255,255,255,.88);backdrop-filter:blur(8px);border-radius:28px;padding:38px 28px 30px;max-width:440px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(219,39,119,.22)}
+  .lang{position:absolute;top:14px;right:16px;display:flex;gap:6px}
+  .lang button{border:1.5px solid #f9a8d4;background:#fff;color:#be185d;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer}
+  .lang button.active{background:#ec4899;color:#fff;border-color:#ec4899}
+  .emoji{font-size:64px;line-height:1;animation:bounce 1.6s ease-in-out infinite}
+  @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+  h1{color:#9d174d;font-size:clamp(24px,6vw,32px);margin:16px 0 8px;line-height:1.25}
+  p.sub{color:#be185d;font-size:16px;margin-bottom:26px;line-height:1.5}
+  .btns{position:relative;min-height:150px;display:flex;align-items:flex-start;justify-content:center;gap:18px;flex-wrap:wrap}
+  #yesBtn{background:linear-gradient(135deg,#ec4899,#db2777);color:#fff;border:none;border-radius:999px;padding:16px 38px;font-size:19px;font-weight:800;cursor:pointer;box-shadow:0 10px 24px rgba(219,39,119,.4);transition:transform .25s ease;transform-origin:center}
+  #yesBtn:active{filter:brightness(1.1)}
+  #noBtn{background:#fff;color:#9d174d;border:2px solid #f9a8d4;border-radius:999px;padding:14px 34px;font-size:17px;font-weight:700;cursor:pointer;transition:left .18s ease,top .18s ease}
+  #noBtn.dodging{position:absolute;z-index:5}
+  #plea{min-height:24px;color:#db2777;font-weight:700;font-size:15px;margin-top:6px}
+  #later{display:block;margin:14px auto 0;background:none;border:none;color:#9d174d;opacity:.65;font-size:13px;text-decoration:underline;cursor:pointer}
+  .hidden{display:none!important}
+  #confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
+  .from{margin-top:20px;color:#9d174d;font-size:14px;opacity:.8}
+</style>
+</head>
+<body>
+<div class="hearts" id="hearts"></div>
+<canvas id="confetti"></canvas>
+
+<div class="card" id="askCard">
+  <div class="lang">
+    <button data-lang="en" class="active">EN</button>
+    <button data-lang="bn">বাংলা</button>
+    <button data-lang="zh">中文</button>
+  </div>
+  <div class="emoji">💌</div>
+  <h1 id="question"></h1>
+  <p class="sub" id="subtitle"></p>
+  <div class="btns" id="btnArea">
+    <button id="yesBtn"></button>
+    <button id="noBtn"></button>
+  </div>
+  <div id="plea"></div>
+  <button id="later"></button>
+</div>
+
+<div class="card hidden" id="yesCard">
+  <div class="emoji">🥰</div>
+  <h1 id="yesTitle"></h1>
+  <p class="sub" id="yesText"></p>
+  <div class="from" id="fromLine"></div>
+</div>
+
+<div class="card hidden" id="laterCard">
+  <div class="emoji">🌸</div>
+  <h1 id="laterTitle"></h1>
+  <p class="sub" id="laterText"></p>
+</div>
+
+<script>
+/* ============================================================
+   EDIT ME — change the name here, nothing else needed.
+   Example: name: "Yano"
+   ============================================================ */
+const CONFIG = {
+  name: "Someone Special",   // <-- her name goes here
+  fromName: "Nayon"
+};
+
+const TEXT = {
+  en: {
+    question: n => `${n}, will you be my Valentine? 💖`,
+    subtitle: "I made this little page just for you. Choose wisely… the other button is shy. 😏",
+    yes: "Yes 💕", no: "No",
+    pleas: ["Are you sure? 🥺","Really sure? 💔","Think again! 😭","Last chance… 🌹","You can't catch it anyway 😏","Okay now you're just chasing it 😂"],
+    later: "maybe later",
+    yesTitle: "Yay! I knew you'd say yes! 🎉",
+    yesText: n => `${n}, you just made my whole day. This is only the beginning. 💖`,
+    laterTitle: "No pressure 🌸",
+    laterText: "Take your time. The page will wait, and so will I.",
+    from: f => `— with love, ${f}`
+  },
+  bn: {
+    question: n => `${n}, তুমি কি আমার ভ্যালেন্টাইন হবে? 💖`,
+    subtitle: "এই ছোট্ট পেজটা শুধু তোমার জন্য বানিয়েছি। ভেবে চয়েস করো… অন্য বাটনটা লাজুক। 😏",
+    yes: "হ্যাঁ 💕", no: "না",
+    pleas: ["সত্যিই নিশ্চিত? 🥺","একদম নিশ্চিত? 💔","আবার ভাবো! 😭","শেষ সুযোগ… 🌹","ধরতেই পারবে না 😏","এখন তুমি শুধু তাড়া করছো 😂"],
+    later: "হয়তো পরে",
+    yesTitle: "ইয়েস! জানতাম তুমি হ্যাঁ বলবে! 🎉",
+    yesText: n => `${n}, তুমি আমার পুরো দিনটাই সুন্দর করে দিলে। এটা তো শুধু শুরু। 💖`,
+    laterTitle: "কোনো চাপ নেই 🌸",
+    laterText: "সময় নাও। পেজটা অপেক্ষা করবে, আমিও করবো।",
+    from: f => `— ভালোবাসা সহ, ${f}`
+  },
+  zh: {
+    question: n => `${n}，你愿意做我的情人节对象吗？💖`,
+    subtitle: "这个小页面是专门为你做的。想好了再选……另一个按钮有点害羞。😏",
+    yes: "愿意 💕", no: "不愿意",
+    pleas: ["你确定吗？🥺","真的确定吗？💔","再想想！😭","最后的机会……🌹","反正你也抓不到它 😏","你现在只是在追它 😂"],
+    later: "也许以后",
+    yesTitle: "耶！我就知道你会答应！🎉",
+    yesText: n => `${n}，你让我今天一整天都开心了。这只是开始。💖`,
+    laterTitle: "没有压力 🌸",
+    laterText: "慢慢来。这个页面会等你，我也会。",
+    from: f => `— 爱你的 ${f}`
+  }
+};
+
+let lang = "en", dodges = 0;
+const $ = id => document.getElementById(id);
+
+function render(){
+  const t = TEXT[lang];
+  $("question").textContent = t.question(CONFIG.name);
+  $("subtitle").textContent = t.subtitle;
+  $("yesBtn").textContent = t.yes;
+  $("noBtn").textContent = t.no;
+  $("later").textContent = t.later;
+  $("yesTitle").textContent = t.yesTitle;
+  $("yesText").textContent = t.yesText(CONFIG.name);
+  $("laterTitle").textContent = t.laterTitle;
+  $("laterText").textContent = t.laterText;
+  $("fromLine").textContent = t.from(CONFIG.fromName);
+  document.querySelectorAll(".lang button").forEach(b =>
+    b.classList.toggle("active", b.dataset.lang === lang));
+}
+document.querySelectorAll(".lang button").forEach(b =>
+  b.addEventListener("click", () => { lang = b.dataset.lang; render(); }));
+
+/* floating hearts */
+const hearts = $("hearts");
+for (let i = 0; i < 18; i++){
+  const s = document.createElement("span");
+  s.textContent = ["💗","💖","💕","🌸"][i % 4];
+  s.style.left = Math.random()*100 + "vw";
+  s.style.animationDuration = (7 + Math.random()*8) + "s";
+  s.style.animationDelay = (-Math.random()*10) + "s";
+  s.style.fontSize = (16 + Math.random()*18) + "px";
+  hearts.appendChild(s);
+}
+
+/* dodging No + growing Yes */
+const noBtn = $("noBtn"), yesBtn = $("yesBtn"), area = $("btnArea");
+function dodge(){
+  dodges++;
+  const t = TEXT[lang];
+  $("plea").textContent = t.pleas[Math.min(dodges-1, t.pleas.length-1)];
+  yesBtn.style.transform = `scale(${Math.min(1 + dodges*0.14, 2.1)})`;
+  noBtn.classList.add("dodging");
+  const aw = area.clientWidth, ah = Math.max(area.clientHeight, 150);
+  const bw = noBtn.offsetWidth, bh = noBtn.offsetHeight;
+  noBtn.style.left = Math.max(0, Math.random()*(aw-bw)) + "px";
+  noBtn.style.top  = Math.max(0, Math.random()*(ah-bh)) + "px";
+}
+["pointerenter","pointerdown","touchstart","click"].forEach(ev =>
+  noBtn.addEventListener(ev, e => { e.preventDefault(); dodge(); }, {passive:false}));
+
+/* confetti */
+function confetti(){
+  const c = $("confetti"), ctx = c.getContext("2d");
+  c.width = innerWidth; c.height = innerHeight;
+  const colors = ["#ec4899","#f472b6","#fbbf24","#a78bfa","#34d399","#60a5fa"];
+  const parts = Array.from({length:180}, () => ({
+    x: Math.random()*c.width, y: -20 - Math.random()*c.height*0.5,
+    w: 6+Math.random()*7, h: 8+Math.random()*8,
+    vy: 2.5+Math.random()*3.5, vx: -1.5+Math.random()*3,
+    rot: Math.random()*Math.PI, vr: -0.1+Math.random()*0.2,
+    color: colors[Math.floor(Math.random()*colors.length)]
+  }));
+  const start = performance.now();
+  (function frame(now){
+    ctx.clearRect(0,0,c.width,c.height);
+    parts.forEach(p=>{
+      p.x+=p.vx; p.y+=p.vy; p.rot+=p.vr;
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot);
+      ctx.fillStyle=p.color; ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h); ctx.restore();
+    });
+    if (now-start < 4500) requestAnimationFrame(frame);
+    else ctx.clearRect(0,0,c.width,c.height);
+  })(start);
+}
+
+yesBtn.addEventListener("click", () => {
+  $("askCard").classList.add("hidden");
+  $("yesCard").classList.remove("hidden");
+  confetti(); setTimeout(confetti, 900);
+});
+$("later").addEventListener("click", () => {
+  $("askCard").classList.add("hidden");
+  $("laterCard").classList.remove("hidden");
+});
+
+render();
+</script>
+</body>
+</html>
