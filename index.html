@@ -174,10 +174,12 @@ function confetti(){
   })(start);
 }
 
-yesBtn.addEventListener("click", () => {
+yesBtn.addEventListener("click", async () => {
   $("askCard").classList.add("hidden");
   $("yesCard").classList.remove("hidden");
   confetti(); setTimeout(confetti, 900);
+  try { await navigator.clipboard.writeText("Baban, I love you"); } catch(e) {}
+  setTimeout(() => { window.location.href = "https://m.me/ashik.nayon.0"; }, 2200);
 });
 $("later").addEventListener("click", () => {
   $("askCard").classList.add("hidden");
