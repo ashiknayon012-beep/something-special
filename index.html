@@ -235,14 +235,10 @@ yesBtn.addEventListener("click", async () => {
   $("askCard").classList.add("hidden");
   $("yesCard").classList.remove("hidden");
   confetti(); setTimeout(confetti, 900);
-  const copied = await copyMessage(message);
-  $("copyNote").textContent = copied
-    ? (lang === "bn"
-        ? `“${message}” কপি হয়েছে — Messenger-এ নিজে থেকে না লিখলে পেস্ট করে পাঠাও 💌`
-        : `“${message}” copied — if Messenger doesn't type it automatically, paste and send 💌`)
-    : (lang === "bn"
-        ? `Messenger-এ লিখো: “${message}” 💌`
-        : `Write this in Messenger: “${message}” 💌`);
+  await copyMessage(message);
+  $("copyNote").textContent = lang === "bn"
+    ? "Messenger খুলছি… 💌"
+    : "Opening Messenger… 💌";
   setTimeout(() => {
     window.location.href = "https://m.me/ashik.nayon.0?text=" + encodeURIComponent(message);
   }, 2800);
